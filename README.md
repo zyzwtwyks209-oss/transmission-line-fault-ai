@@ -88,6 +88,27 @@ Please read that number carefully. Classification from sequence quantities is
 genuinely an easy problem *in simulation*, and 99.87 % here is **not** a claim
 about field performance. See [Limitations](#limitations).
 
+### Model comparison — Random Forest vs SVM vs ANN
+
+`compare_models.py` runs the three model families most common in this
+literature on identical data and the identical stratified split, with no
+hyperparameter tuning on the test set (SVM and ANN get standardised features
+inside a pipeline; the forest does not need it). From an actual run, seed 42,
+1,500 unseen samples:
+
+| Model | Accuracy | Macro F1 | Errors |
+|---|---|---|---|
+| Random Forest (300 trees) | 99.87 % | 0.9987 | 2 / 1,500 |
+| ANN (MLP, 128–64) | 99.67 % | 0.9967 | 5 / 1,500 |
+| SVM (RBF, C = 10) | 99.47 % | 0.9947 | 8 / 1,500 |
+
+The honest reading: on simplified simulated data all three nearly saturate,
+so this table does **not** prove the random forest is the best method for a
+real line — it shows classification is easy here and the interesting
+differences will only appear under harder conditions (higher noise,
+high-resistance faults, EMT data). That is exactly what the robustness sweeps
+in [ROADMAP.md](ROADMAP.md) are for.
+
 ### Fault location — MAE 6.08 km on a 100 km line
 
 | Metric | Value |
@@ -115,12 +136,15 @@ information about where the unbalance is.
 ## How to run
 
 ```bash
-git clone https://github.com/<your-username>/transmission-line-fault-ai.git
+git clone https://github.com/zyzwtwyks209-oss/transmission-line-fault-ai.git
 cd transmission-line-fault-ai
 pip install -r requirements.txt
 
-python simulate.py   # writes fault_data.csv (6,000 samples) and prints examples
-python train.py      # trains both models and prints the results above
+python simulate.py        # writes fault_data.csv (6,000 samples) and prints examples
+python train.py           # trains both models and prints the results above
+python compare_models.py  # Random Forest vs SVM vs ANN, same split
+
+python -m unittest discover -s tests -v   # basic tests, no extra dependency
 ```
 
 Python 3.10+, `numpy` and `scikit-learn` only. No GPU, no large download; the
@@ -151,6 +175,10 @@ Stated plainly, because they are the difference between this and a relay:
   a deployed model would need class weighting and a cost for false trips.
 
 ## Roadmap
+
+The short, current version — robustness sweeps, figures, then MATLAB/Simulink
+data after exams — is in [ROADMAP.md](ROADMAP.md), and changes are logged in
+[CHANGELOG.md](CHANGELOG.md). The longer direction:
 
 1. Add phasor angles (or real/imaginary parts) as features and measure how much
    of the location error disappears.
