@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+fault_data.csv
+*.pkl
+*.joblib
+.ipynb_checkpoints/
+.DS_Store
