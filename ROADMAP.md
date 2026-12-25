@@ -5,11 +5,13 @@ exams. Order matters more than dates.
 
 ## Next (small, on the current simulation)
 
-1. **Robustness sweeps.** Fault resistance and measurement noise already vary
-   per sample, but their effect has never been isolated. Re-run classification
-   and location across fixed noise levels and fault-resistance bands, and
-   report where each model (Random Forest / SVM / ANN) actually breaks —
-   high-resistance LG faults are the expected weak point.
+1. **Robustness sweeps.** Fault-resistance bands done in v1.2
+   (`robustness.py`): location MAE rises from 4.46 km (0.1–1 Ω) to
+   12.65 km (30–100 Ω), classification only slips at 100–200 Ω (97.78 %).
+   Extra measurement-noise levels done in v1.3: classification holds at
+   99.73 % even with 10 % extra noise, location MAE rises 6.08 → 7.86 km.
+   Still to do: the same breakdown for SVM / ANN, not just the random
+   forest.
 2. **Figures.** Confusion-matrix heatmap, true vs. predicted distance scatter,
    and location error against fault resistance, saved under `figures/` so the
    README shows the failure pattern instead of only quoting it.

@@ -133,6 +133,44 @@ small one when all you have is RMS magnitudes from one end. LL and LLG do
 better because the negative- and zero-sequence quantities carry extra
 information about where the unbalance is.
 
+### Robustness by fault resistance — where it actually breaks
+
+`robustness.py` reuses the exact models and splits from `train.py` and
+breaks the test results down by fault-resistance band (1,200 fault test
+samples, seed 42; bands above 30 Ω contain ground faults, LG/LLG, only).
+From an actual run:
+
+| Fault resistance | Samples | Classification accuracy | Location MAE |
+|---|---|---|---|
+| 0.1–1 Ω | 411 | 100.00 % | 4.46 km |
+| 1–10 Ω | 429 | 99.77 % | 4.52 km |
+| 10–30 Ω | 210 | 100.00 % | 8.29 km |
+| 30–100 Ω | 105 | 100.00 % | 12.65 km |
+| 100–200 Ω | 45 | 97.78 % | 10.16 km |
+
+The pattern is the honest one: classification holds up almost everywhere
+and only starts to slip in the highest-resistance band, while location
+error roughly triples as fault resistance rises — a close, resistive fault
+and a far, solid one produce similar RMS magnitudes at one line end. The
+weighted average of the MAE column is the 6.08 km headline above. Same
+caveat as every number here: simplified simulated data, see Limitations.
+
+`robustness.py` also adds *extra* measurement noise to the test features
+only (on top of the ~1 % instrument error already built into `simulate.py`;
+models not retrained, seed 42). From an actual run:
+
+| Extra noise | Classification accuracy (all classes) | Location MAE |
+|---|---|---|
+| 0 % | 99.87 % | 6.08 km |
+| 1 % | 99.87 % | 6.09 km |
+| 2 % | 99.87 % | 6.19 km |
+| 5 % | 99.73 % | 6.49 km |
+| 10 % | 99.73 % | 7.86 km |
+
+Classification barely notices even 10 % extra noise; location is the
+sensitive one, and its error only grows clearly at 10 %. The 0 % row
+reproduces the headline numbers exactly, as it should.
+
 ## How to run
 
 ```bash
@@ -143,6 +181,7 @@ pip install -r requirements.txt
 python simulate.py        # writes fault_data.csv (6,000 samples) and prints examples
 python train.py           # trains both models and prints the results above
 python compare_models.py  # Random Forest vs SVM vs ANN, same split
+python robustness.py      # by fault-resistance band + extra-noise sweep
 
 python -m unittest discover -s tests -v   # basic tests, no extra dependency
 ```
