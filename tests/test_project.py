@@ -82,5 +82,65 @@ class TestModelComparison(unittest.TestCase):
         self.assertEqual(x_tr.shape[1], len(FEATURES))
 
 
+class TestRobustnessBands(unittest.TestCase):
+    def test_band_boundaries(self):
+        from robustness import band_index
+
+        self.assertEqual(band_index(0.1), 0)
+        self.assertEqual(band_index(0.99), 0)
+        self.assertEqual(band_index(1.0), 1)
+        self.assertEqual(band_index(30.0), 3)
+        self.assertEqual(band_index(200.0), 4)   # top band closed
+        self.assertEqual(band_index(0.0), -1)    # NO_FAULT has no Rf
+        self.assertEqual(band_index(250.0), -1)
+
+    def test_summary_counts_and_means(self):
+        from robustness import summarise_by_band
+
+        rows = summarise_by_band(
+            rf=[0.5, 0.5, 150.0],
+            correct=[True, False, True],
+            abs_error_km=[2.0, 4.0, 9.0],
+        )
+        self.assertEqual([r["samples"] for r in rows], [2, 0, 0, 0, 1])
+        self.assertEqual(rows[0]["accuracy"], 0.5)
+        self.assertEqual(rows[0]["mae_km"], 3.0)
+        self.assertIsNone(rows[1]["accuracy"])
+
+
+class TestMeasurementNoise(unittest.TestCase):
+    def test_zero_noise_is_identity_copy(self):
+        import numpy as np
+
+        from robustness import add_measurement_noise
+
+        x = np.array([[1.0, 0.5], [0.0, 2.0]])
+        noisy = add_measurement_noise(x, 0.0)
+        self.assertTrue(np.array_equal(noisy, x))
+        self.assertIsNot(noisy, x)
+
+    def test_noise_is_reproducible_and_non_negative(self):
+        import numpy as np
+
+        from robustness import add_measurement_noise
+
+        x = np.ones((50, len(FEATURES)))
+        first = add_measurement_noise(x, 0.10, seed=42)
+        again = add_measurement_noise(x, 0.10, seed=42)
+        other = add_measurement_noise(x, 0.10, seed=7)
+        self.assertTrue(np.array_equal(first, again))
+        self.assertFalse(np.array_equal(first, other))
+        self.assertTrue(np.all(first >= 0.0))
+        # 10 % relative noise on ones: std should be near 0.10, not 0 or 1.
+        self.assertGreater(first.std(), 0.07)
+        self.assertLess(first.std(), 0.13)
+
+    def test_negative_noise_level_is_rejected(self):
+        from robustness import add_measurement_noise
+
+        with self.assertRaises(ValueError):
+            add_measurement_noise([[1.0]], -0.01)
+
+
 if __name__ == "__main__":
     unittest.main()
