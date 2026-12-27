@@ -5,13 +5,14 @@ exams. Order matters more than dates.
 
 ## Next (small, on the current simulation)
 
-1. **Robustness sweeps.** Fault-resistance bands done in v1.2
+1. **Robustness sweeps — done.** Fault-resistance bands in v1.2
    (`robustness.py`): location MAE rises from 4.46 km (0.1–1 Ω) to
-   12.65 km (30–100 Ω), classification only slips at 100–200 Ω (97.78 %).
-   Extra measurement-noise levels done in v1.3: classification holds at
-   99.73 % even with 10 % extra noise, location MAE rises 6.08 → 7.86 km.
-   Still to do: the same breakdown for SVM / ANN, not just the random
-   forest.
+   12.65 km (30–100 Ω). Extra measurement-noise levels in v1.3:
+   classification holds at 99.73 % even with 10 % extra noise, location
+   MAE rises 6.08 → 7.86 km. SVM / ANN breakdown added in v1.4: all
+   three models are near-perfect below 100 Ω and under noise, but at
+   100–200 Ω the forest holds 97.78 % against SVM 84.44 % and ANN
+   88.89 % (45 samples).
 2. **Figures.** Confusion-matrix heatmap, true vs. predicted distance scatter,
    and location error against fault resistance, saved under `figures/` so the
    README shows the failure pattern instead of only quoting it.

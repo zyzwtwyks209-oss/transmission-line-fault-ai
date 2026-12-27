@@ -1,5 +1,23 @@
 # Changelog
 
+## v1.4 — 2026-12-27
+
+- **Robustness for all three classifiers (`robustness.py`).** The
+  fault-resistance-band and extra-noise breakdowns now cover the SVM and
+  ANN from `compare_models.py` as well as the Random Forest — identical
+  split, identical documented settings, seed 42; location stays Random
+  Forest only. Actual run: below 100 Ω all three are at 99.77–100 %,
+  but in the 100–200 Ω band (45 samples) Random Forest holds 97.78 %
+  while SVM falls to 84.44 % and ANN to 88.89 % — the first place the
+  three models actually separate. Under extra noise all three stay
+  above 99.27 % even at 10 %. The 0 % noise row reproduces the headline
+  accuracies (99.87 / 99.47 / 99.67 %) exactly. Simplified simulated
+  data — see "Limitations" in the README.
+- Tests: multi-model per-band accuracy check added (15 tests total, all
+  passing).
+- `simulate.py`, `train.py` and `compare_models.py` unchanged; their
+  published results still reproduce exactly.
+
 ## v1.3 — 2026-12-25
 
 - **Measurement-noise sweep (`robustness.py`).** Extra relative Gaussian
