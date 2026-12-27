@@ -108,6 +108,23 @@ class TestRobustnessBands(unittest.TestCase):
         self.assertIsNone(rows[1]["accuracy"])
 
 
+    def test_accuracy_by_band_for_several_models(self):
+        from robustness import accuracy_by_band
+
+        rows = accuracy_by_band(
+            rf=[0.5, 0.5, 150.0],
+            y_true=["LG", "LL", "LG"],
+            predictions_by_model={
+                "A": ["LG", "LG", "LG"],
+                "B": ["LG", "LL", "LLG"],
+            },
+        )
+        self.assertEqual([r["samples"] for r in rows], [2, 0, 0, 0, 1])
+        self.assertEqual(rows[0]["accuracy"], {"A": 0.5, "B": 1.0})
+        self.assertEqual(rows[4]["accuracy"], {"A": 1.0, "B": 0.0})
+        self.assertEqual(rows[1]["accuracy"], {"A": None, "B": None})
+
+
 class TestMeasurementNoise(unittest.TestCase):
     def test_zero_noise_is_identity_copy(self):
         import numpy as np
