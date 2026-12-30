@@ -1,5 +1,22 @@
 # Changelog
 
+## v1.5 — 2026-12-29
+
+- **Figures (`figures.py` + `figures/`).** Three plots from the exact
+  models and splits in `train.py` (seed 42) — confusion-matrix heatmap,
+  true vs. predicted distance by fault type, and absolute location
+  error against fault resistance with the per-band MAE overlaid —
+  embedded in the README. Actual run reproduces the published numbers
+  exactly: 99.87 % classification, 6.08 km location MAE, band MAEs
+  4.46 / 4.52 / 8.29 / 12.65 / 10.16 km. The scatter shows the failure
+  pattern plainly: close LG faults predicted far away. Simplified
+  simulated data — see "Limitations" in the README.
+- `matplotlib` added to `requirements.txt` (figures only).
+- Tests: figure band-MAE helper and file list checks added (17 tests
+  total, all passing).
+- `simulate.py`, `train.py`, `compare_models.py` and `robustness.py`
+  unchanged; their published results still reproduce exactly.
+
 ## v1.4 — 2026-12-27
 
 - **Robustness for all three classifiers (`robustness.py`).** The

@@ -84,6 +84,8 @@ Only 2 of 1,500 samples were wrong, both between LL and LLG — which is the
 expected confusion, because an LLG fault through a very large ground
 resistance is electrically almost an LL fault.
 
+![Classification confusion matrix](figures/confusion_matrix.png)
+
 Please read that number carefully. Classification from sequence quantities is
 genuinely an easy problem *in simulation*, and 99.87 % here is **not** a claim
 about field performance. See [Limitations](#limitations).
@@ -133,6 +135,8 @@ small one when all you have is RMS magnitudes from one end. LL and LLG do
 better because the negative- and zero-sequence quantities carry extra
 information about where the unbalance is.
 
+![True vs. predicted fault distance](figures/location_scatter.png)
+
 ### Robustness by fault resistance — where it actually breaks
 
 `robustness.py` reuses the exact split from `train.py` and breaks the test
@@ -160,6 +164,8 @@ rises — a close, resistive fault and a far, solid one produce similar RMS
 magnitudes at one line end. The weighted average of the MAE column is the
 6.08 km headline above. Same caveat as every number here: simplified
 simulated data, see Limitations.
+
+![Location error against fault resistance](figures/location_error_vs_resistance.png)
 
 `robustness.py` also adds *extra* measurement noise to the test features
 only (on top of the ~1 % instrument error already built into `simulate.py`;
@@ -189,12 +195,14 @@ python simulate.py        # writes fault_data.csv (6,000 samples) and prints exa
 python train.py           # trains both models and prints the results above
 python compare_models.py  # Random Forest vs SVM vs ANN, same split
 python robustness.py      # by fault-resistance band + extra-noise sweep
+python figures.py         # regenerates the three figures above into figures/
 
-python -m unittest discover -s tests -v   # basic tests, no extra dependency
+python -m unittest discover -s tests -v   # basic tests
 ```
 
-Python 3.10+, `numpy` and `scikit-learn` only. No GPU, no large download; the
-whole thing runs in well under a minute on an ordinary laptop.
+Python 3.10+, `numpy`, `scikit-learn` and `matplotlib` (figures only). No GPU,
+no large download; the whole thing runs in well under a minute on an ordinary
+laptop.
 
 To experiment, change the constants at the top of `simulate.py` (voltage level,
 line length, impedances) or call
