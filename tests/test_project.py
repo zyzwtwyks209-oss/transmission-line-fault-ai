@@ -159,5 +159,24 @@ class TestMeasurementNoise(unittest.TestCase):
             add_measurement_noise([[1.0]], -0.01)
 
 
+class TestFigures(unittest.TestCase):
+    def test_mae_by_band_centres_and_values(self):
+        from figures import mae_by_band
+
+        points = mae_by_band(rf=[0.5, 0.5, 150.0], abs_error_km=[2.0, 4.0, 9.0])
+        self.assertEqual(len(points), 2)          # empty bands are skipped
+        self.assertAlmostEqual(points[0][0], (0.1 * 1.0) ** 0.5)
+        self.assertEqual(points[0][1], 3.0)
+        self.assertAlmostEqual(points[1][0], (100.0 * 200.0) ** 0.5)
+        self.assertEqual(points[1][1], 9.0)
+
+    def test_figure_files_are_pngs(self):
+        from figures import FIGURE_FILES
+
+        self.assertEqual(len(FIGURE_FILES), 3)
+        for name in FIGURE_FILES:
+            self.assertTrue(name.endswith(".png"), name)
+
+
 if __name__ == "__main__":
     unittest.main()
